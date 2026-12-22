@@ -62,6 +62,6 @@ llm-rs --model path/to/model.llmrq --ctx 8192 --kv q4 --ppl eval.txt
 
 ## Contact
 
-Maintained by **Kyle Nimmo (Kypos)** — [kyle@llm-rs.com](mailto:kyle@llm-rs.com).
+Maintained by **Kyle Nimmo (Kypos)** — [kyle@llm-rs.com](mailto:kyle@llm-rs.com) · [Discord](https://discord.gg/mDRRBzGXsM).
 
-If you'd like to help out by donating GPU compute for development, benchmarking, or multi-GPU testing, please reach out by email.
+If you'd like to help out by donating GPU compute for development, benchmarking, or multi-GPU testing, please reach out by email or on [Discord](https://discord.gg/mDRRBzGXsM).

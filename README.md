@@ -2,6 +2,12 @@
   <img src="assets/logo.png" alt="llm-rs" width="100%">
 </p>
 
+<p align="center">
+  <a href="https://discord.gg/mDRRBzGXsM">Discord</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="LICENSE">MIT License</a>
+</p>
+
 Local LLM inference and GPU quantization engine for NVIDIA GPUs, written in pure Rust with runtime-compiled CUDA kernels (NVRTC) and cuBLAS — **zero external crate dependencies**.
 
 Supports GGUF v2/v3 models (llama-family dense architectures, Qwen3.5/3.8 hybrid Gated DeltaNet + full attention, and Qwen4 MoE), our custom GPU-native format (`llmrquant` / `.llmrq`), native Basalt v2 NVFP4 packs (`.basalt`), and direct HuggingFace safetensors conversion on GPU.
@@ -188,9 +194,9 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for guideli
 
 ## Author & Contact
 
-Created by **Kyle Nimmo (Kypos)** — [kyle@llm-rs.com](mailto:kyle@llm-rs.com).
+Created by **Kyle Nimmo (Kypos)** — [kyle@llm-rs.com](mailto:kyle@llm-rs.com) · [Discord](https://discord.gg/mDRRBzGXsM).
 
-If you'd like to help out by donating GPU compute for training, quantization, or multi-GPU testing, please reach out at [kyle@llm-rs.com](mailto:kyle@llm-rs.com).
+If you'd like to help out by donating GPU compute for training, quantization, or multi-GPU testing, please reach out at [kyle@llm-rs.com](mailto:kyle@llm-rs.com) or join the [Discord](https://discord.gg/mDRRBzGXsM).
 
 ## License
 
