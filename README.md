@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://huggingface.co/Scotland">Hugging Face Models</a> ·
   <a href="https://discord.gg/mDRRBzGXsM">Discord</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="LICENSE">MIT License</a>
@@ -21,6 +22,16 @@ Supports GGUF v2/v3 models (llama-family dense architectures, Qwen3.5/3.8 hybrid
   - `LQ4_64T` / `LQ3_64T`: neuron-major transposed `ffn_down` layout enabling online dynamic SwiGLU neuron skipping (`--sparse`) and aliased-SMEM Tensor Core verification without breaking CUDA Graph capture.
 - **Fast prefill and decode** — Tensor Core `mma.sync` FlashAttention-2 (`hd=128` and `hd=256`, F16/Q8/Q4 KV), L2-pinned activation-side Hadamard FP16 dequant + full-rate Blackwell `CUBLAS_COMPUTE_16F` prefill (auto chunk `1024`/`512`/`256`, up to **2,859 tok/s** on 30B), parallel causal conv4 + 4-way row-split register-resident batched Gated DeltaNet recurrence, zero-spill FlashDecoding split-K attention with F16/Q8/Q4 KV cache and SWA ring buffers, host-RAM recurrent prefix-state checkpointing, CUDA Graph decode + verify capture, single-block GPU argmax, and built-in **DFlash-2** block-diffusion + MTP + suffix-lookup speculative decoding (up to **203 tok/s** on 30B at 256K context).
 - **Elastic VRAM placement** — weights that fit remain in VRAM; overflow layers stream from CUDA-mapped pinned host memory over PCIe.
+
+## Pre-Quantized Models (Hugging Face)
+
+Ready-to-run `llmrquant` (`.llmrq`), GGUF, and Basalt NVFP4 releases are published at [**huggingface.co/Scotland**](https://huggingface.co/Scotland):
+
+| Model | Format | Disk | Min GPU | Highlight (RTX 5080) |
+|---|---|---:|---:|---|
+| [**`Scotland/Muse-Glimmer-1.5-30B-LLMRQ3`**](https://huggingface.co/Scotland/Muse-Glimmer-1.5-30B-LLMRQ3) | `LQ3_64` + DFlash-2 (`.llmrq`) | 11.71 GB + 1.59 GB | 16 GB | **203.1 tok/s** decode @ 256K ctx · **2,859 tok/s** prefill |
+
+Browse all models and future quant releases at [**huggingface.co/Scotland**](https://huggingface.co/Scotland).
 
 ## Build
 
@@ -194,7 +205,7 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for guideli
 
 ## Author & Contact
 
-Created by **Kyle Nimmo (Kypos)** — [kyle@llm-rs.com](mailto:kyle@llm-rs.com) · [Discord](https://discord.gg/mDRRBzGXsM).
+Created by **Kyle Nimmo (Kypos)** — [kyle@llm-rs.com](mailto:kyle@llm-rs.com) · [Hugging Face](https://huggingface.co/Scotland) · [Discord](https://discord.gg/mDRRBzGXsM).
 
 If you'd like to help out by donating GPU compute for training, quantization, or multi-GPU testing, please reach out at [kyle@llm-rs.com](mailto:kyle@llm-rs.com) or join the [Discord](https://discord.gg/mDRRBzGXsM).
 
