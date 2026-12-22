@@ -473,7 +473,7 @@ pub struct Kv {
 /// 24B (VRAM that holds layers instead) at a small prefill cost
 pub const CHUNK_MAX: usize = 512;
 pub const DEQ_BYTES: usize = 64 << 20;
-const DEC_SPLITS: usize = 32;
+const DEC_SPLITS: usize = 64;
 /// KV capacity granularity (positions)
 pub const KV_STEP: usize = 256;
 /// cuBLAS / driver allocations that appear lazily
@@ -1603,7 +1603,21 @@ impl Model {
                     ])?;
                 }
                 self.rope(g, k, Some(self.s.y.p()), None, m, pos0, Some(self.s.qf.p()), None, li)?;
-                if m >= 2 && m <= 16 {
+                let mut attn_nsplit = nsplit;
+                if m >= 2 && m <= 16 && c.hd == 128 && c.h % c.hk == 0 && (c.h / c.hk) * m >= 32 {
+                    let q_tiles = ((c.h / c.hk) * m).div_ceil(128);
+                    let sms = g.sms.max(1) as usize;
+                    let ctas_per_split = (q_tiles * c.hk).max(1);
+                    let max_waves = (nsplit * ctas_per_split) / sms;
+                    if max_waves >= 1 {
+                        attn_nsplit = ((max_waves * sms) / ctas_per_split).clamp(1, nsplit);
+                    }
+                    let scale_log2 = c.attn_scale() * std::f32::consts::LOG2_E;
+                    k.launch(g, "llm_attn_dec_gqa_tc", (q_tiles as u32, attn_nsplit as u32, c.hk as u32), 256, 2 * 64 * (128 + 8) * 2, &[
+                        A::P(self.s.qf.p()), A::P(kvp[0]), A::P(kvp[1]), A::P(kvp[2]), A::P(kvp[3]), A::P(kvp[4]), A::P(kvp[5]),
+                        A::I(kv8), A::I(c.h as i32), A::I(c.hk as i32), A::P(self.s.dpos.p()), A::I(m as i32), A::F(scale_log2), A::I(sw), A::I(kv_ring), A::P(self.s.part.p()),
+                    ])?;
+                } else if m >= 2 && m <= 16 {
                     let ak = if m <= 8 { "llm_attn_dec_m8" } else { "llm_attn_dec_m16" };
                     k.launch(g, ak, (c.h as u32, nsplit as u32, 1), 128, 0, &[
                         A::P(self.s.qf.p()), A::P(kvp[0]), A::P(kvp[1]), A::P(kvp[2]), A::P(kvp[3]), A::P(kvp[4]), A::P(kvp[5]),
@@ -1617,7 +1631,7 @@ impl Model {
                 }
                 let ag_ptr = if l.attn_gate.is_some() { self.s.agate.p() } else { Ptr::NULL };
                 k.launch(g, "llm_attn_merge_xs_had", (c.h as u32, m as u32, 1), 128, 0, &[
-                    A::P(self.s.part.p()), A::I(nsplit as i32), A::P(self.s.dpos.p()), A::I(sw),
+                    A::P(self.s.part.p()), A::I(attn_nsplit as i32), A::P(self.s.dpos.p()), A::I(sw),
                     A::P(ag_ptr), A::I(had_o), A::P(self.s.xq.p()), A::P(self.s.xd.p()), A::P(self.s.xs.p()),
                 ])?;
                 let fused_mlp_lq4 = m == 1 && l.gate.ty == 5 && l.up.ty == 5 && l.down.ty == 6 && !c.use_gelu;
