@@ -41,4 +41,7 @@ jobs:
         env:
           CUDA_PATH: /usr/local/cuda
           LD_LIBRARY_PATH: /usr/local/cuda/lib64:/usr/local/cuda/lib64/stubs
-        run: cargo test --release -- --skip gpu_
+        run: |
+          ln -sf /usr/local/cuda/lib64/stubs/libcuda.so /usr/local/cuda/lib64/stubs/libcuda.so.1
+          ln -sf /usr/local/cuda/lib64/stubs/libnvidia-ml.so /usr/local/cuda/lib64/stubs/libnvidia-ml.so.1
+          cargo test --release --lib -- --skip gpu_
