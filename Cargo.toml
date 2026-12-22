@@ -1,0 +1,17 @@
+[package]
+name = "llm-rs"
+version = "0.1.0"
+edition = "2024"
+authors = ["Kyle Nimmo (Kypos) <kyle@llm-rs.com>"]
+description = "CUDA LLM inference and quantization engine in Rust (GGUF, llmrquant, Basalt)"
+license = "MIT"
+
+[dependencies]
+
+[[bin]]
+name = "llm-rs"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+debug = false

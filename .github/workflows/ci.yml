@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux-build-and-test:
+    name: Linux (CUDA 12.8 Toolkit)
+    runs-on: ubuntu-latest
+    container:
+      image: nvidia/cuda:12.8.0-devel-ubuntu24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates build-essential
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Verify zero external crate dependencies
+        run: |
+          python3 -c '
+          import tomllib
+          with open("Cargo.toml", "rb") as f:
+              cfg = tomllib.load(f)
+          deps = cfg.get("dependencies", {})
+          assert len(deps) == 0, f"expected zero dependencies, found: {deps}"
+          print("OK: zero external crate dependencies")
+          '
+
+      - name: Build release binary
+        env:
+          CUDA_PATH: /usr/local/cuda
+        run: cargo build --release
+
+      - name: Run pure-Rust unit tests (CPU)
+        env:
+          CUDA_PATH: /usr/local/cuda
+          LD_LIBRARY_PATH: /usr/local/cuda/lib64:/usr/local/cuda/lib64/stubs
+        run: cargo test --release -- --skip gpu_

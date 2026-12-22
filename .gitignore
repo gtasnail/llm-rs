@@ -1,0 +1,16 @@
+/target
+/target-dev
+/models
+/reference
+/tools
+*.gguf
+*.llmrq
+*.basalt
+*.part
+*.pdb
+*.ptx
+*.cubin
+*.log
+__pycache__/
+*.pyc
+.DS_Store
