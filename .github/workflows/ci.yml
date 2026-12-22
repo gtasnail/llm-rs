@@ -26,14 +26,11 @@ jobs:
 
       - name: Verify zero external crate dependencies
         run: |
-          python3 -c '
-          import tomllib
-          with open("Cargo.toml", "rb") as f:
-              cfg = tomllib.load(f)
-          deps = cfg.get("dependencies", {})
-          assert len(deps) == 0, f"expected zero dependencies, found: {deps}"
-          print("OK: zero external crate dependencies")
-          '
+          if awk '/^\[dependencies\]/{f=1;next} /^\[/{f=0} f && /^[^#]*=/ {found=1; print} END{exit !found}' Cargo.toml; then
+            echo "ERROR: external crate dependencies found in Cargo.toml"
+            exit 1
+          fi
+          echo "OK: zero external crate dependencies"
 
       - name: Build release binary
         env:

@@ -67,7 +67,17 @@ pub fn cache_dir() -> PathBuf {
 }
 
 /// Cross-platform CUDA toolkit `include` directory for NVRTC.
+/// Checks a bundled `include/` folder next to the executable first (portable releases),
+/// then `CUDA_PATH` / `CUDA_HOME` / `CUDA_ROOT`, then standard system paths.
 pub fn cuda_include_dir() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let bundled = dir.join("include");
+            if bundled.join("cuda_fp16.h").is_file() {
+                return bundled;
+            }
+        }
+    }
     for var in ["CUDA_PATH", "CUDA_HOME", "CUDA_ROOT"] {
         if let Ok(v) = std::env::var(var) {
             if !v.is_empty() {
@@ -326,7 +336,7 @@ impl Gpu {
         ck(unsafe { cuMemcpyDtoDAsync_v2(dst.0, src.0, bytes, self.stream) }, "dtod")
     }
 
-    /// Pin a hot scratch window in L2 cache on sm_80+ GPUs (pass bytes = 0 to clear). wowee
+    /// Pin a hot scratch window in L2 cache on sm_80+ GPUs (pass bytes = 0 to clear).
     pub fn set_l2_persist(&self, ptr: Ptr, bytes: usize, hit_ratio: f32) {
         if self.sm.0 < 8 {
             return;

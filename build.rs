@@ -76,6 +76,6 @@ fn main() {
     println!("cargo:rerun-if-env-changed=CUDA_PATH");
     println!("cargo:rerun-if-env-changed=CUDA_HOME");
     println!("cargo:rerun-if-env-changed=CUDA_ROOT");
-    println!("cargo:rerun-if-changed=src/llm/kernels_llm.cu");
-    println!("cargo:rerun-if-changed=src/llm/kernels_quant.cu");
+    println!("cargo:rerun-if-changed=src/llm/quant/kernels_llm.cu");
+    println!("cargo:rerun-if-changed=src/llm/quant/kernels_quant.cu");
 }
